@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FaceBook</title>
+  <style>
+    :root {
+      --bg: #0f172a;        /* slate-900 */
+      --card: #111827;      /* gray-900 */
+      --text: #e5e7eb;      /* gray-200 */
+      --muted: #9ca3af;     /* gray-400 */
+      --accent: #3b82f6;    /* blue-500 */
+      --danger: #ef4444;    /* red-500 */
+      --success: #22c55e;   /* green-500 */
+      --border: #1f2937;    /* gray-800 */
+      --shadow: 0 10px 25px rgba(0,0,0,.4);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: radial-gradient(1200px 600px at 70% -10%, #1f2937, var(--bg));
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+    }
+
+    .wrap {
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.0));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(6px);
+    }
+
+    .card header {
+      padding: 22px 22px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: .3px;
+    }
+    .brand .dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(59,130,246,.15);
+    }
+
+    .card main { padding: 22px; }
+    .muted { color: var(--muted); font-size: 0.92rem; }
+
+    .field { display: grid; gap: 8px; margin: 16px 0 6px; }
+    label { font-size: 0.92rem; color: var(--muted); }
+    input[type="text"], input[type="email"], input[type="tel"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0b1020;
+      color: var(--text);
+      outline: none;
+    }
+    input::placeholder { color: #6b7280; }
+
+    .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+
+    .btn {
+      display: inline-flex; justify-content: center; align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--accent);
+      color: white; font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+    }
+    .btn.secondary { background: transparent; color: var(--text); }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+
+    .error { color: var(--danger); font-size: 0.9rem; min-height: 1.2em; }
+
+    /* Loading */
+    .center {
+      display: grid; place-items: center; text-align: center; gap: 14px;
+      padding: 30px 10px 8px;
+    }
+    .spinner {
+      width: 54px; height: 54px; border-radius: 50%;
+      border: 5px solid #1f2937;
+      border-top-color: var(--accent);
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Result / Blocked */
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(239,68,68,.12);
+      color: #fecaca;
+      border: 1px solid rgba(239,68,68,.28);
+      padding: 6px 10px; border-radius: 999px; font-weight: 700; font-size: .85rem;
+    }
+    .note {
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    /* Views (single-file multipage) */
+    .view { display: none; }
+    .view.active { display: block; }
+    footer { padding: 14px 22px 22px; color: var(--muted); font-size: .8rem; }
+    footer a { color: var(--muted); }
+
+    /* Mobile only Call Me button */
+    @media (max-width: 768px) {
+      #callMe {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card">
+
+      <header>
+        <div class="brand">
+          <div class="dot" aria-hidden="true"></div>
+          FaceBook
+        </div>
+        <div class="muted">Login In to Facebook</div>
+      </header>
+
+      <main>
+        <!-- View 1: Input -->
+        <div id="view-input" class="view active" aria-live="polite">
+          <h2>Continue</h2>
+          <p class="muted">Enter your phone number <em>or</em> email to proceed.</p>
+
+          <form id="access-form" novalidate>
+            <div class="field">
+              <label for="identifier">Email or phone</label>
+              <input id="identifier" name="identifier" type="text" inputmode="email"
+                     placeholder="you@example.com or +91 98765 43210" autocomplete="username" />
+            </div>
+            <div class="error" id="err"></div>
+
+            <div class="row">
+              <button class="btn" type="submit" id="continueBtn">Continue</button>
+              <button class="btn secondary" type="button" id="resetBtn1">Clear</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- View 2: Loading -->
+        <div id="view-loading" class="view" aria-live="polite">
+          <div class="center" role="status" aria-busy="true" aria-live="polite">
+            <div class="spinner" title="Loading"></div>
+            <div class="muted">Please wait while we check your account…</div>
+          </div>
+        </div>
+
+        <!-- View 3: Blocked -->
+        <div id="view-blocked" class="view" aria-live="polite">
+          <div class="center" style="gap: 10px;">
+            <div class="badge" aria-label="Account status: blocked">● Account Blocked</div>
+            <h2>Access temporarily unavailable</h2>
+            <p class="muted" id="echo"></p>
+            <div class="note">
+              This Facebook account Detect some unusual activity. To know more, call us at <h2>+1 (678) 261 3675</h2>
+            </div>
+            <div class="row" style="width:100%; margin-top: 6px; flex-direction: column; gap: 10px;">
+              <button class="btn" id="tryAgain">Try again</button>
+              <a href="tel:+16782613675" class="btn" id="callMe">📞 Call Me</a>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+       
+      </footer>
+    </section>
+  </div>
+
+  <script>
+    const viewInput   = document.getElementById('view-input');
+    const viewLoading = document.getElementById('view-loading');
+    const viewBlocked = document.getElementById('view-blocked');
+
+    const form    = document.getElementById('access-form');
+    const idField = document.getElementById('identifier');
+    const err     = document.getElementById('err');
+    const echo    = document.getElementById('echo');
+
+    const continueBtn = document.getElementById('continueBtn');
+    const resetBtn1   = document.getElementById('resetBtn1');
+    const tryAgain    = document.getElementById('tryAgain');
+
+    function show(view) {
+      [viewInput, viewLoading, viewBlocked].forEach(v => v.classList.remove('active'));
+      view.classList.add('active');
+    }
+
+    function isEmail(v) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    }
+
+    function isPhone(v) {
+      const digits = v.replace(/[^\d]/g, '');
+      return digits.length >= 10 && digits.length <= 15;
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      err.textContent = '';
+
+      const v = (idField.value || '').trim();
+
+      if (!v) {
+        err.textContent = 'Please enter an email or phone number.';
+        idField.focus();
+        return;
+      }
+      if (!isEmail(v) && !isPhone(v)) {
+        err.textContent = 'Enter a valid email address or phone number.';
+        idField.focus();
+        return;
+      }
+
+      // Simulate loading, then show blocked result
+      show(viewLoading);
+      setTimeout(() => {
+        echo.textContent = `Request for "${v}" could not be completed at this time.`;
+        show(viewBlocked);
+      }, 1800);
+    });
+
+    resetBtn1.addEventListener('click', () => {
+      idField.value = '';
+      err.textContent = '';
+      idField.focus();
+    });
+
+    tryAgain.addEventListener('click', () => {
+      idField.focus();
+      show(viewInput);
+    });
+
+    // Accessibility: allow Enter to trigger on input
+    idField.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        continueBtn.click();
+      }
+    });
+  </script>
+</body>
+</html>
